@@ -96,6 +96,9 @@ class handler(BaseHTTPRequestHandler):
         online_ready = bool(neural_health.get("online_ready") and _ENGINE.neural.kilo.configured)
         self._send(200, {
             "engine": "expert802-cognitive-core",
+            "assistant": "Expert 802",
+            "platform": "ExpertsTeam DevStudio",
+            "creator": "ChrisExpert",
             "architecture": ["normalization", "intent_analysis", "dialogue_state", "knowledge_graph",
                              "local_retrieval", "symbolic_reasoning", "programming_planner", "safe_code_inspection", "tool_registry", "live_web_search", "kilo_ai_gateway", "private_self_trained_neural_runtime", "isolated_test_runner"],
             "external_model_provider": _ENGINE.neural.external_model_provider,

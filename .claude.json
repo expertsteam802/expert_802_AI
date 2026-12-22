@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "computer-use": {
+      "type": "stdio",
+      "command": "/usr/local/bin/instabox-computer-use",
+      "args": ["mcp"]
+    },
+    "instabox": {
+      "type": "stdio",
+      "command": "/usr/local/bin/instabox-mcp",
+      "args": ["mcp"]
+    }
+  }
+}

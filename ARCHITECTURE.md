@@ -1,8 +1,10 @@
-# Expert 802 AI — full system architecture
+# Expert 802 — full system architecture
+
+**Brand:** Expert 802 · **Platform:** ExpertsTeam DevStudio · **Creator:** ChrisExpert (@ExpertsTeam)
 
 ## Goal
 
-Expert 802 AI is intended to be a conversational and programming assistant. Dictionary lookup is only a knowledge tool. The architecture separates language generation from inspectable reasoning and executable tools.
+Expert 802 is intended to be a conversational and programming assistant that handles difficult multi-step engineering tasks without keyword-based over-refusal. Dictionary lookup is only a knowledge tool. The architecture separates language generation from inspectable reasoning and executable tools.
 
 ## Request lifecycle
 

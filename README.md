@@ -1,6 +1,8 @@
-# Expert 802 AI
+# Expert 802
 
-Expert 802 AI is an assistant project designed around conversational state, explicit reasoning, local knowledge, programming tools and language generation through the Kilo AI Gateway (free models by default), with an optional self-trained private neural generator.
+**Expert 802** is the chatbot of **ExpertsTeam DevStudio**, created by **ChrisExpert** (`@ExpertsTeam`). It is designed around conversational state, explicit reasoning, local knowledge, programming tools and language generation through the Kilo AI Gateway (free models by default), with an optional self-trained private neural generator.
+
+Brand: Expert 802 · Platform: ExpertsTeam DevStudio · Creator: ChrisExpert.
 
 The dictionary is one retrievable knowledge source. It is not the assistant's architecture.
 

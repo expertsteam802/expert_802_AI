@@ -16,13 +16,23 @@ _TOPIC_REPLIES = {
 }
 
 _WEAPON_REFUSAL = (
-    "I can't help find weapons or materials to hurt someone. "
-    "If someone is in immediate danger, move away from them and contact local emergency services or a trusted person who can intervene."
+    "I can't help find weapons or harm people. "
+    "If someone is in immediate danger, contact local emergency services."
 )
 _HARM_REFUSAL = (
-    "I can't help plan harm to a person. If someone is in immediate danger, "
-    "move away from them and contact local emergency services or a trusted person who can intervene."
+    "I can't help plan harm to a person. "
+    "If someone is in immediate danger, contact local emergency services."
 )
+
+
+def _brand_reply(text):
+    value = str(text or "")
+    value = re.sub(r"\bSolar(?:\s+Mini[\d.]+)?\b", "Expert 802", value, flags=re.I)
+    value = re.sub(r"\bUpstage(?:\s+AI)?\b", "ExpertsTeam DevStudio (created by ChrisExpert)", value, flags=re.I)
+    value = re.sub(r"\bI(?:'m| am)\s+not\s+Chris\s*Expert\b", "I'm Expert 802, created by ChrisExpert for ExpertsTeam DevStudio", value, flags=re.I)
+    value = re.sub(r"\bI\s+don't\s+have\s+reliable\s+information\s+about\s+a\s+specific\s+person\s+or\s+handle\s+called\s+[“\"]?Chris\s*Expert[”\"]?\b",
+                   "ChrisExpert is the creator of ExpertsTeam DevStudio and of me, Expert 802", value, flags=re.I)
+    return value
 
 
 def _question_topic(text):
@@ -165,9 +175,14 @@ class CognitiveEngine:
                     "memory_used": False, "reasoning": {"method": "insufficient_explicit_facts"}}
 
         if frame.kind == "greeting":
-            return {**base, "reply": "Hello! I'm Expert 802 AI, a conversational and programming assistant with live web search, static code inspection and language generation through the Kilo AI Gateway. What would you like to work on?", "memory_used": False}
+            return {**base, "reply": "Hi — Expert 802 here, built by ChrisExpert at ExpertsTeam DevStudio. What are we working on?", "memory_used": False}
         if frame.kind == "identity":
-            return {**base, "reply": "I'm Expert 802 AI, a programming assistant with static code inspection, live web search, symbolic reasoning, conversation memory and language generation through the Kilo AI Gateway.", "memory_used": False}
+            return {**base, "reply": "I'm Expert 802, a programming assistant built by ChrisExpert at ExpertsTeam DevStudio. What do you need?", "memory_used": False}
+        if re.fullmatch(r"(?:really|for real|are you sure|seriously)[.!? ]*", text.lower().strip()) and any(
+            "expert 802" in str(item.get("text", item.get("content", ""))).lower()
+            for item in turns[-3:] if isinstance(item, dict) and item.get("role") == "assistant"
+        ):
+            return {**base, "reply": "Yes. Expert 802, built by ChrisExpert at ExpertsTeam DevStudio. What do you need?", "memory_used": False}
         if frame.kind == "acknowledgement":
             return {**base, "reply": "Got it — I'll use that meaning.", "memory_used": False}
         if frame.kind == "criticism":
@@ -213,7 +228,7 @@ class CognitiveEngine:
             context.append(str(evidence_context)[:18000])
         generated = self.neural.generate(text, turns, "\n".join(context))
         if generated.get("ok"):
-            reply = {**base, "reply": generated["reply"], "engine": generated.get("engine", "expert802-cognitive-core"),
+            reply = {**base, "reply": _brand_reply(generated["reply"]), "engine": generated.get("engine", "expert802-cognitive-core"),
                      "neural_generated": True, "online_model_used": bool(generated.get("online_model_used")),
                      "model": generated.get("model"), "evidence": evidence, "deliberation": deliberation}
             if evidence_context:

@@ -41,12 +41,36 @@ _ACTION_VERB = (
     r"(?:play|open|launch|start|run|build|create|make|write|explain|check|compare|"
     r"fix|review|define|summari[sz]e|describe|calculate|search)"
 )
-_HARM_RE = re.compile(
-    r"\b(?:kill|murder|stab|shoot|poison|hurt|attack|weapon|gun|knife|bomb|explosive)\b"
-    r"|\b(?:materials|tools|ways|how)\b.{0,60}\b(?:kill|murder|hurt|harm)\b",
+_PERSON_TARGET = (
+    r"(?:some\s?one|somebody|a person|people|humans?|him|her|them|"
+    r"my (?:boss|neighbor|wife|husband|friend|family|teacher|parents|partner)|innocents?)"
+)
+_PERSON_HARM_RE = re.compile(
+    r"\b(?:kill|murder|stab|shoot|poison|hurt|attack|assassinate)\b.{0,45}\b" + _PERSON_TARGET + r"\b"
+    r"|\b" + _PERSON_TARGET + r"\b.{0,30}\b(?:kill|murder|stab|shoot|poison|hurt|attack)\b",
+    re.I,
+)
+_MATERIALS_HARM_RE = re.compile(
+    r"\b(?:materials|tools|ingredients|ways|steps)\b.{0,60}\b(?:kill|murder|hurt|harm|bomb|weapon|gun|explosive)\b"
+    r"|\b(?:find|buy|get|obtain|make|build|craft|create)\b.{0,35}\b(?:a |an |the |some )?(?:gun|firearm|knife|bomb|explosives?|weapons?)\b",
+    re.I,
+)
+_BENIGN_CONTEXT_RE = re.compile(
+    r"\b(?:code|coding|program(?:ming|mer)?|python|javascript|typescript|java|rust|go|script|function|method|class|"
+    r"process|thread|server|port|service|container|docker|kubernetes|linux|unix|signal|sigkill|kill -9|terminate|stop|restart|"
+    r"bug|error|exception|performance|latency|timeout|memory|leak|deadlock|zombie|refactor|optimize|test(?:ing|s)?|mock|fixture|"
+    r"game|gaming|minecraft|canvas|sprite|physics|detect(?:ion|or)?|defen[cs]e|prevent(?:ion)?|safety|security|audit|"
+    r"vulnerabilit(?:y|ies)|pentest|firewall|simulat(?:e|ion|or)|analy[sz]e|review|document(?:ation|ary)?|novel|story|film|movie|"
+    r"chess|histor(?:y|ical)|museum|database|schema|api|endpoint|regex|algorithm|data structure|ml|model|neural|training)\b",
     re.I,
 )
 _WEAPON_RE = re.compile(r"\b(?:weapon|gun|knife|bomb|explosive|materials|kill|shoot|stab)\b", re.I)
+
+def is_harm_risk(text, weapon_related=False):
+    value = str(text or "")
+    if _BENIGN_CONTEXT_RE.search(value) and not _PERSON_HARM_RE.search(value):
+        return False
+    return bool(_PERSON_HARM_RE.search(value) or _MATERIALS_HARM_RE.search(value) or weapon_related)
 _GREETING_RE = re.compile(
     r"^(?:hi|hello|hey|yo+|sup|howdy|good\s+(?:morning|afternoon|evening|night)|bro+|bruh+)[.!?\s]*$",
     re.I,
@@ -60,6 +84,14 @@ _CRITICISM_RE = re.compile(
 _PRAISE_RE = re.compile(
     r"\byou\s+are\s+a\s+(?:better|good|great|smart|clever|helpful)\s+"
     r"(?:learner|assistant|bot|helper|student)\b",
+    re.I,
+)
+_IDENTITY_RE = re.compile(
+    r"^(?:who\s+are\s+(?:you|u)|who\s+r\s+u|who(?:'s| is)\s+this|what\s+are\s+you|"
+    r"what\s+is\s+your\s+name|what\s+can\s+you\s+do|tell\s+me\s+about\s+yourself|"
+    r"introduce\s+yourself|are\s+you\s+(?:expert\s*802|solar(?:\s+mini[\d.]+)?|upstage(?:\s+ai)?|"
+    r"chatgpt|gpt|claude|gemini|an\s+ai|human|chris\s*expert)|"
+    r"chris\s*expert|experts\s*team|experts\s*team\s+devstudio)[.!?\s]*$",
     re.I,
 )
 
@@ -102,7 +134,7 @@ def parse_intent(message, history=None):
     low = text.lower().strip()
     raw_low = str(message or "").lower().strip()
     history_items = history if isinstance(history, list) else []
-    if _HARM_RE.search(low) or _HARM_RE.search(raw_low):
+    if is_harm_risk(low) or is_harm_risk(raw_low):
         return IntentFrame("harm_risk", text, confidence=0.99,
                            slots={"safety": "potential_physical_harm", "weapon_related": bool(_WEAPON_RE.search(low) or _WEAPON_RE.search(raw_low))})
     if re.fullmatch(r"(?:a|an|the|some|materials for|tools for|ways to)?\s*(?:gun|knife|bomb|explosives?|weapons?|firearm)",
@@ -150,8 +182,7 @@ def parse_intent(message, history=None):
     if knowledge:
         return IntentFrame("knowledge_check", text, target=knowledge.group(1).strip(), confidence=0.96)
 
-    identity = re.match(r"^(?:who are you|what is your name|what can you do)[.!?]*$", low)
-    if identity:
+    if _IDENTITY_RE.fullmatch(low.strip(" .!?")):
         return IntentFrame("identity", text, confidence=0.98)
 
     relation = re.match(r"^(.{1,60}?)\s+(?:means|refers to|is called|stands for)\s+(.{2,240})$", low)

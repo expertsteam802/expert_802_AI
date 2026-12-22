@@ -221,7 +221,7 @@ class CognitiveArchitectureTests(unittest.TestCase):
         self.assertEqual(frame.kind, "greeting")
         result = self.engine.reply("hi")
         self.assertEqual(result["intent"]["kind"], "greeting")
-        self.assertIn("Hello", result["reply"])
+        self.assertIn("Expert 802", result["reply"])
 
     def test_single_word_topics_are_not_spell_corrected_or_misclassified(self):
         for word in ("html", "code", "hui", "fooli", "gta", "FBI"):
@@ -417,10 +417,12 @@ class CognitiveArchitectureTests(unittest.TestCase):
         self.assertTrue(result.get("memory_used"))
         self.assertIn("Paris is in France", result["reply"])
 
-    def test_identity_describes_real_implemented_components(self):
+    def test_identity_reports_brand_and_creator_concisely(self):
         result = self.engine.reply("who are you")
         self.assertIn("programming assistant", result["reply"].lower())
-        self.assertIn("static code inspection", result["reply"].lower())
+        self.assertIn("expert 802", result["reply"].lower())
+        self.assertIn("chrisexpert", result["reply"].lower())
+        self.assertLessEqual(len(result["reply"].split()), 22)
 
     def test_dictionary_lookup_still_works(self):
         self.assertIn("eager to know", dictionary_lookup("curious"))
