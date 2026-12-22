@@ -425,7 +425,7 @@ class CognitiveArchitectureTests(unittest.TestCase):
     def test_dictionary_lookup_still_works(self):
         self.assertIn("eager to know", dictionary_lookup("curious"))
 
-    def test_http_status_has_no_external_model_provider(self):
+    def test_http_status_reports_kilo_gateway_provider(self):
         server = HTTPServer(("127.0.0.1", 0), ChatHandler)
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
@@ -434,7 +434,9 @@ class CognitiveArchitectureTests(unittest.TestCase):
                 data = json.loads(response.read().decode())
                 self.assertEqual(response.status, 200)
                 self.assertEqual(data["engine"], "expert802-cognitive-core")
-                self.assertFalse(data["external_model_provider"])
+                self.assertTrue(data["external_model_provider"])
+                self.assertEqual(data["online_model"], "kilo-auto/free")
+                self.assertIn("kilo_ai_gateway", data["architecture"])
                 self.assertIn("symbolic_reasoning", data["architecture"])
                 self.assertIn("knowledge_graph", data["architecture"])
         finally:
